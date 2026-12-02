@@ -1,60 +1,16 @@
-# GEDAI -- unsupervised EEG denoising (epoched data)
+<h1 align="center">GEDAI EEG denoising (epochs)</h1>
 
-<!-- brainlife-app:begin (generated from the App manifest; edit the manifest, not this block) -->
+<p align="center">
+  Denoises the EEG channels of epoched data with GEDAI 0.4.2, an unsupervised leadfield-filtering method with automatic SENSAI thresholds, and outputs denoised epochs, the removed noise and a QC report.
+</p>
 
-> **Denoises the EEG channels of epoched data with GEDAI 0.4.2, an unsupervised leadfield-filtering method with automatic SENSAI thresholds, and outputs denoised epochs, the removed noise and a QC report.**
+<p align="center">
+  <a href="https://github.com/brainlife/abcd-spec"><img src="https://img.shields.io/badge/ABCD_Spec-v1.1-green.svg" alt="ABCD Spec v1.1"></a>
+  <a href="https://doi.org/10.25663/brainlife.app.960"><img src="https://img.shields.io/badge/Brainlife-brainlife.app.960-blue.svg" alt="Run on brainlife.io"></a>
+  <a href="license.txt"><img src="https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-lightgrey.svg" alt="License"></a>
+</p>
 
-Contrasts each epoch's covariance with a template leadfield reference covariance and projects out non-brain components chosen by the SENSAI criterion; non-EEG channels pass through unchanged and the output is average-referenced. Use it for automated artifact removal in epoched EEG without manual ICA review. EEG channels should have standard 10-05 names or digitized positions and be high-pass filtered. GEDAI is licensed for non-commercial use only.
-
-| | |
-|---|---|
-| 📥 **Inputs** | `neuro/meeg/mne/epochs` |
-| 📤 **Outputs** | `neuro/meeg/mne/epochs` ×2 |
-| 🐳 **Container** | `brainlifemeeg/mne-fsaverage:1.12.1` |
-| ⚙️ **Resources** | 8 CPUs · 24 GB memory · 2 h walltime |
-| 🔗 **Run it** | [doi.org/10.25663/brainlife.app.960](https://doi.org/10.25663/brainlife.app.960) |
-
-#### 📥 Inputs
-
-| Input | Datatype | Required | Description |
-|---|---|---|---|
-| `epo` | `neuro/meeg/mne/epochs` | yes | MNE epochs .fif with EEG channels |
-
-#### 📤 Outputs
-
-| Output | Datatype | Description |
-|---|---|---|
-| `out_dir` | `neuro/meeg/mne/epochs` | Denoised epochs |
-| `out_noise` | `neuro/meeg/mne/epochs` | The signal GEDAI removed (EEG channels only) |
-
-<details>
-<summary><b>⚙️ Parameters</b> (12)</summary>
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `mode` | enum | `broadband` | GEDAI variant (epochs). Options: `broadband`, `multiband`. |
-| `l_freq` | number |  | High-pass (Hz) before fitting. Empty/null = skip (a warning is issued if the epochs look unfiltered). |
-| `noise_multiplier` | string | `3.0` | SENSAI noise weighting -- higher keeps more brain signal. A number > 0, or a preset: standard / auto (3.0), aggressive (1.5), conservative (6.0). |
-| `sensai_method` | enum | `optimize` | SENSAI threshold search strategy. Options: `optimize`, `gridsearch`. |
-| `broadband_pass` | boolean | `true` | multiband / adaptive: run an initial broadband GEDAI pre-pass. |
-| `wavelet_low_cutoff` | string | `auto` | multiband / adaptive: wavelet bands below this (Hz) are zeroed. 'auto' uses the data high-pass. |
-| `add_reference_channel` | string |  | Name of a flat reference channel to add before fitting (preserves rank for non-average references). Kept in the output. |
-| `montage` | string |  | Name of an MNE built-in montage to attach before fitting (e.g. standard_1005, GSN-HydroCel-257). Needed when channel names are non-standard and no positions are stored. |
-| `montage_handling` | enum | `auto` | How GEDAI's reference covariance is built. Options: `auto`, `leadfield`, `forward`, `channel_positions`, `drop_unmatched`. |
-| `interpolate_bads` | boolean | `false` | Interpolate channels marked bad before fitting. |
-| `output` | enum | `recombine` | What to write as the denoised output. Options: `recombine`, `eeg_only`. |
-| `n_jobs` | number | `8` | Parallel jobs; match the allocated CPUs (currently 8). |
-
-</details>
-
-📚 **References used by this App:**
-- Ros T, Ferat V, Huang Y, Colangelo C, Kia SM, Wolfers T, Vulliemoz S, Michela A. Return of the GEDAI: Unsupervised EEG Denoising based on Leadfield Filtering. bioRxiv (2025). [doi:10.1101/2025.10.04.680449](https://doi.org/10.1101/2025.10.04.680449)
-- Hayashi S, Caron BA, Heinsfeld AS, et al. brainlife.io: a decentralized and open-source cloud platform to support neuroscience research. Nat Methods 21:809-813 (2024). [doi:10.1038/s41592-024-02237-2](https://doi.org/10.1038/s41592-024-02237-2)
-- Gramfort A, et al. MEG and EEG data analysis with MNE-Python. Front Neurosci 7:267 (2013). [doi:10.3389/fnins.2013.00267](https://doi.org/10.3389/fnins.2013.00267)
-
-<!-- brainlife-app:end -->
-
-> ⚠️ **Licence / patent notice.** This app wraps
+> **Licence / patent notice.** This app wraps
 > [GEDAI](https://github.com/neurotuning/gedai), which is licensed under the
 > **PolyForm Noncommercial License 1.0.0** and whose core algorithm is
 > **patent pending**. The app as a whole may be used for **non-commercial
@@ -62,107 +18,177 @@ Contrasts each epoch's covariance with a template leadfield reference covariance
 > use requires a separate licence (including a patent grant) from the GEDAI
 > authors (tomas.ros@unige.ch). See `license.txt`.
 
-## Description
+## At a glance
 
-GEDAI ("Generalized Eigenvalue De-Artifacting Instrument") is an **unsupervised**
-EEG denoising method based on **leadfield filtering**. It contrasts the
-covariance of each epoch with a physics-based reference covariance derived from a
-template head model / leadfield (bundled with GEDAI, a ~343-electrode 10-05
-montage). A generalized eigendecomposition keeps the components aligned with the
-brain subspace and projects out the rest. The rejection threshold is selected
-automatically by GEDAI's **SENSAI** criterion -- no manual component review, no
-training data, no per-subject MRI or forward model.
+<!-- brainlife-app:begin (generated from the App manifest; edit the manifest, not this block) -->
 
-This app runs GEDAI on the **EEG channels** of an MNE epochs `.fif` file. Non-EEG
-channels (MEG, EOG, ECG, ...) are passed through untouched. For continuous data,
-use the **`gedai`** app.
+> **Denoises the EEG channels of epoched data with GEDAI 0.4.2, an unsupervised leadfield-filtering method with automatic SENSAI thresholds, and outputs denoised epochs, the removed noise and a QC report.**
 
-Reference: Ros T., Ferat V., Huang Y., Colangelo C., Kia S.M., Wolfers T.,
-Vulliemoz S., Michela A. *Return of the GEDAI: Unsupervised EEG Denoising based
-on Leadfield Filtering.* bioRxiv 2025. doi:10.1101/2025.10.04.680449
+Fits GEDAI on the EEG channels of an epochs `.fif` file: it contrasts the covariance of each epoch with a template-leadfield reference covariance (`Gedai.fit_epochs` in `broadband` mode, `MultibandGedai.fit_epochs` in `multiband` mode), projects out the non-brain components selected by the SENSAI criterion and applies the result with `transform_epochs`. Non-EEG channels pass through unchanged (with `output` set to `recombine`) and the denoised EEG is average-referenced. It writes the denoised epochs, the removed noise (EEG channels only), QC figures, an HTML report and a `product.json` with the fit summary. Use it for automated artifact removal in epoched EEG without manual ICA review. The EEG channels need standard 10-05 names, stored positions or a `montage`, and the epochs should be high-pass filtered. GEDAI is licensed for non-commercial use only (see the notice above).
 
-## Inputs
+| | |
+|---|---|
+| **Inputs** | `neuro/meeg/mne/epochs` |
+| **Outputs** | `neuro/meeg/mne/epochs` (tag `gedai`) · `neuro/meeg/mne/epochs` (tags `gedai`, `noise`) · `generic/image/png` · `report/html` |
+| **Container** | `brainlifemeeg/mne-fsaverage:1.12.1` |
+| **Resources** | 8 CPUs · 24 GB memory · 2 h walltime |
+| **Requires** | `pip install gedai==0.4.2` at run time |
+| **Run it** | [doi.org/10.25663/brainlife.app.960](https://doi.org/10.25663/brainlife.app.960) |
 
-- **epo** (`neuro/meeg/mne/epochs`): an MNE epochs `.fif` file. Must contain EEG
-  channels.
+#### Inputs
 
-For best results the EEG channels should carry **standard 10-05 names**
-(`Fp1`, `Fz`, `Cz`, ...) or have **digitised positions**, and the epochs should
-be **high-pass filtered**.
+| Input | Datatype | Required | Description |
+|---|---|---|---|
+| `epo` | `neuro/meeg/mne/epochs` | yes | MNE epochs `.fif` file containing EEG channels. |
 
-## Outputs
+#### Outputs
 
-- **out_dir/meg-epo.fif** (`neuro/meeg/mne/epochs`): the denoised epochs.
-- **out_noise/meg-epo.fif** (`neuro/meeg/mne/epochs`): the *removed* signal (EEG
-  channels only) -- `input EEG = denoised EEG + noise`.
-- **out_report/report.html**: QC report (SENSAI fit, evoked GFP before/after,
-  PSD before/after, ENOVA topomap).
-- **out_figs/*.png**, **product.json**.
+| Output | Datatype | Description |
+|---|---|---|
+| `out_dir` | `neuro/meeg/mne/epochs` (tag `gedai`) | Denoised epochs (`meg-epo.fif`). |
+| `out_noise` | `neuro/meeg/mne/epochs` (tags `gedai`, `noise`) | The signal GEDAI removed, EEG channels only (`meg-epo.fif`). |
+| `out_figs` | `generic/image/png` | QC figures: `plot_fit_NN.png`, `evoked_gfp.png`, `psd_overlay.png` and `enova_topo.png`. |
+| `out_report` | `report/html` | HTML QC report (`report.html`). |
 
-> GEDAI applies an **average reference** internally, so the denoised EEG output
-> is average-referenced.
+<details>
+<summary><b>Parameters</b> (12)</summary>
 
-## Configuration parameters
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `mode` | enum | `broadband` | GEDAI variant for epochs: `broadband` (single pass) or `multiband` (per wavelet band). |
+| `l_freq` | number | `null` | High-pass frequency (Hz, > 0) applied before fitting. Blank or `null`: no filtering (a warning is written if the epochs look unfiltered). |
+| `noise_multiplier` | number or string | `3.0` | SENSAI noise weighting; higher keeps more brain signal. A number > 0, or a preset: `auto`, `default`, `standard` (3.0); `auto+`, `aggressive`, `more` (1.5); `auto-`, `conservative`, `less` (6.0). |
+| `sensai_method` | enum | `optimize` | SENSAI threshold search strategy: `optimize` or `gridsearch`. |
+| `broadband_pass` | boolean | `true` | `multiband` only: run an initial broadband GEDAI pass before the per-band decomposition. |
+| `wavelet_low_cutoff` | number or string | `auto` | `multiband` only: wavelet bands below this frequency (Hz) are zeroed. `auto` uses the data high-pass (at least 0.5 Hz); blank or `null` passes `None` to GEDAI (no band zeroed). |
+| `add_reference_channel` | string | `null` | Name of a flat reference channel to add before fitting (preserves rank for non-average references). Kept in the output. |
+| `montage` | string | `null` | Name of an MNE built-in montage to attach before fitting (e.g. `standard_1005`, `GSN-HydroCel-257`). Needed when channel names are non-standard and no positions are stored. |
+| `montage_handling` | enum | `auto` | How GEDAI's reference covariance is built: `auto`, `leadfield`, `forward`, `channel_positions` or `drop_unmatched`. |
+| `interpolate_bads` | boolean | `false` | Interpolate channels marked bad before fitting. |
+| `output` | enum | `recombine` | `recombine` writes a full copy of the input with the EEG replaced by the denoised signal; `eeg_only` writes only the denoised EEG channels. |
+| `n_jobs` | number | `8` | Number of parallel jobs (integer >= 1); match the allocated CPUs. |
+
+</details>
+
+<!-- brainlife-app:end -->
+
+## Running the App
+
+### On brainlife.io
+
+Open the App at [doi.org/10.25663/brainlife.app.960](https://doi.org/10.25663/brainlife.app.960), select the epochs (`epo`, `neuro/meeg/mne/epochs`) from your project, set the parameters and press **Execute**. The denoised epochs (`out_dir/meg-epo.fif`) and the removed noise (`out_noise/meg-epo.fif`) are saved to your project as `neuro/meeg/mne/epochs` datasets. The QC figures, `report.html` and `product.json` are written by the task alongside them.
+
+### Locally
+
+You need [Singularity/Apptainer](https://apptainer.org/) (the App runs in `brainlifemeeg/mne-fsaverage:1.12.1`) and network access, because `main` installs `gedai==0.4.2` from PyPI inside the container at run time.
+
+1. Clone this repository with its submodule:
+
+   ```bash
+   git clone --recurse-submodules --branch v1.0 https://github.com/BrainlifeMEEG/gedai-epo.git
+   cd gedai-epo
+   ```
+
+2. Create `config.json` with the path to the input and the parameters (blank or `null` for the optional ones you do not need):
+
+   ```json
+   {
+       "epo": "/path/to/sub-01_task-example_epo.fif",
+       "mode": "broadband",
+       "l_freq": null,
+       "noise_multiplier": 3.0,
+       "sensai_method": "optimize",
+       "broadband_pass": true,
+       "wavelet_low_cutoff": "auto",
+       "add_reference_channel": null,
+       "montage": null,
+       "montage_handling": "auto",
+       "interpolate_bads": false,
+       "output": "recombine",
+       "n_jobs": 8
+   }
+   ```
+
+3. Run `./main`.
+
+## Configuration Parameters
 
 | key | type | default | description |
 |---|---|---|---|
-| `mode` | `broadband` \| `multiband` | `broadband` | GEDAI variant. `broadband` = single pass (robust for any epoch length). `multiband` = per wavelet band, and needs epochs long enough for several wavelet levels (roughly a few seconds; short epochs will fail with a clear message). `adaptive` is **not** available for epochs -- use the `gedai` app. |
-| `l_freq` | float \| null | `null` | High-pass (Hz) applied before fitting. `null` = skip (a warning is issued if the epochs look unfiltered). |
-| `noise_multiplier` | float \| str | `3.0` | SENSAI noise weighting. Higher = keep more brain signal. A number > 0, or `standard` (3.0) / `aggressive` (1.5) / `conservative` (6.0). |
-| `sensai_method` | `optimize` \| `gridsearch` | `optimize` | Threshold search strategy. |
-| `broadband_pass` | bool | `true` | `multiband`: initial broadband pre-pass. |
-| `wavelet_low_cutoff` | `auto` \| float \| null | `auto` | `multiband`: wavelet bands below this (Hz) are zeroed. `auto` uses the data high-pass. |
-| `add_reference_channel` | str \| null | `null` | Add this flat reference channel before fitting (preserves rank for non-average references). Kept in the output. |
-| `montage` | str \| null | `null` | MNE built-in montage to attach before fitting (e.g. `standard_1005`, `GSN-HydroCel-257`). |
-| `montage_handling` | `auto` \| `leadfield` \| `forward` \| `channel_positions` \| `drop_unmatched` | `auto` | How GEDAI's reference covariance is built. `auto`: standard 10-05 names → bundled leadfield; else if every channel is positioned → an **fsaverage template forward solution** (+~35 s); else the 10-05-matched subset (leadfield) or positioned subset (forward). `forward` forces the fsaverage forward. `channel_positions` uses a fast distance covariance (**lower fidelity, tends to over-clean**). `leadfield` / `drop_unmatched` keep only 10-05-matched channels. |
-| `interpolate_bads` | bool | `false` | Interpolate bad channels before fitting. |
-| `output` | `recombine` \| `eeg_only` | `recombine` | `recombine`: full input copy with EEG replaced by the denoised signal. `eeg_only`: only the denoised EEG channels. |
-| `n_jobs` | int | `8` | Parallel jobs. |
+| `epo` | string | required | Path to the input MNE epochs `.fif` file; it must contain EEG channels (see Inputs). |
+| `mode` | enum | `broadband` | GEDAI variant. `broadband`: single pass (robust for any epoch length). `multiband`: per wavelet band; needs epochs long enough for several wavelet levels (roughly a few seconds; if the fit fails, the error is reported in `product.json`, with a hint to use `broadband` or longer epochs when the failure looks like a wavelet-level problem). `adaptive` is not available for epochs and is rejected: use the `gedai` app on continuous data. |
+| `l_freq` | number | `null` | High-pass frequency (Hz, > 0) applied before fitting. Blank or `null`: no filtering (a warning is written if the epochs look unfiltered). |
+| `noise_multiplier` | number or string | `3.0` | SENSAI noise weighting; higher keeps more brain signal. A number > 0, or a preset: `auto`, `default`, `standard` (3.0); `auto+`, `aggressive`, `more` (1.5); `auto-`, `conservative`, `less` (6.0). Blank or `null`: 3.0. |
+| `sensai_method` | enum | `optimize` | SENSAI threshold search strategy: `optimize` (bounded scalar optimisation) or `gridsearch` (discrete grid of thresholds). |
+| `broadband_pass` | boolean | `true` | `multiband` only: run an initial broadband GEDAI pass before the per-band decomposition. |
+| `wavelet_low_cutoff` | number or string | `auto` | `multiband` only: wavelet bands below this frequency (Hz) are zeroed. `auto` uses the data high-pass (at least 0.5 Hz). Blank or `null` passes `None` to GEDAI, i.e. no band is zeroed. |
+| `add_reference_channel` | string | `null` | Name of a flat reference channel to add before fitting (preserves rank when the acquisition reference is not average). Kept in the output. |
+| `montage` | string | `null` | Name of an MNE built-in montage to attach before fitting (e.g. `standard_1005`, `GSN-HydroCel-257`); an unknown name is rejected. |
+| `montage_handling` | enum | `auto` | How GEDAI's reference covariance is built when some EEG channel names are not in the bundled 10-05 leadfield (if every name matches, the leadfield is always used). `auto`: if every channel has a position, an fsaverage template forward solution (about 35 s extra); otherwise the matched subset (leadfield) or the positioned subset (forward). `forward`: fsaverage forward solution on the positioned channels. `channel_positions`: fast distance-based covariance on the positioned channels (lower fidelity, tends to over-clean). `leadfield` and `drop_unmatched`: keep only the channels matched to the 10-05 leadfield. |
+| `interpolate_bads` | boolean | `false` | Interpolate channels marked bad before fitting. When `false`, bad channels stay in the fit. |
+| `output` | enum | `recombine` | `recombine`: full copy of the input with the EEG replaced by the denoised signal. `eeg_only`: only the denoised EEG channels. |
+| `n_jobs` | number | `8` | Number of parallel jobs (integer >= 1). Blank or `null`: 8. |
+
+## Local Testing
+
+```bash
+# Edit config.json to point "epo" at a real epochs .fif file, then:
+pip install 'gedai==0.4.2'
+# Outside the brainlifemeeg/mne-fsaverage image, a montage that needs the fsaverage
+# template falls back to mne.datasets.fetch_fsaverage() when SUBJECTS_DIR has none.
+python main.py
+```
+
+## Technical Details
+
+GEDAI ("Generalized Eigenvalue De-Artifacting Instrument") is an **unsupervised** EEG denoising method based on **leadfield filtering**. It contrasts the covariance of each epoch with a physics-based reference covariance derived from a template head model / leadfield (bundled with GEDAI, a ~343-electrode 10-05 montage). A generalized eigendecomposition keeps the components aligned with the brain subspace and projects out the rest. The rejection threshold is selected automatically by GEDAI's **SENSAI** criterion: no manual component review, no training data, no per-subject MRI or forward model.
+
+This app runs GEDAI on the **EEG channels** of an MNE epochs `.fif` file. Non-EEG channels (MEG, EOG, ECG, ...) are passed through untouched. For continuous data, use the **`gedai`** app.
+
+GEDAI applies an **average reference** internally, so the denoised EEG output is average-referenced; the removed-noise output is the difference between that average-referenced GEDAI input (after any pre-filtering or interpolation) and the denoised EEG, so the two outputs add back up to the GEDAI input. In `multiband` mode an epoch with an odd number of samples loses its last sample, because the wavelet stage needs an even length.
 
 ## Limitations
 
 - **EEG only.** MEG channels are passed through unchanged.
-- Needs standard 10-05 channel names **or** channel positions **or** a `montage`.
-- `mode: adaptive` is not available -- use `gedai` on continuous data.
+- Needs standard 10-05 channel names **or** channel positions **or** a `montage`. EEG channels with neither a 10-05 name nor a position are left out of the fit and are not denoised (kept unchanged with `output` set to `recombine`, absent with `eeg_only`).
+- `mode: adaptive` is not available; use `gedai` on continuous data.
 - The denoised EEG output is average-referenced.
-- `mode: broadband` does not produce the SENSAI subspace metrics.
 
-## Local testing
+## Citing
 
-```bash
-# edit config.json to point "epo" at a real epochs .fif, then:
-pip install 'gedai==0.4.2'
-# non-standard montages also need fsaverage: python -c "import mne; mne.datasets.fetch_fsaverage()"
-python main.py
-```
+If you use this App, please cite it, the software it builds on and brainlife.io:
+
+- GEDAI EEG denoising (epochs). brainlife.io App. [doi:10.25663/brainlife.app.960](https://doi.org/10.25663/brainlife.app.960)
+- Gramfort A, et al. MEG and EEG data analysis with MNE-Python. Front Neurosci 7(267):1-13 (2013). [doi:10.3389/fnins.2013.00267](https://doi.org/10.3389/fnins.2013.00267)
+- Ros T, Ferat V, Huang Y, Colangelo C, Kia SM, Wolfers T, Vulliemoz S, Michela A. Return of the GEDAI: Unsupervised EEG Denoising based on Leadfield Filtering. *bioRxiv* (2025). [doi:10.1101/2025.10.04.680449](https://doi.org/10.1101/2025.10.04.680449)
+- Hayashi S, Caron BA, Heinsfeld AS, et al. brainlife.io: a decentralized and open-source cloud platform to support neuroscience research. *Nature Methods* 21:809–813 (2024). [doi:10.1038/s41592-024-02237-2](https://doi.org/10.1038/s41592-024-02237-2)
+- Avesani P, McPherson B, Hayashi S, et al. The open diffusion data derivatives, brain data upcycling via integrated publishing of derivatives and reproducible open cloud services. *Scientific Data* 6:69 (2019). [doi:10.1038/s41597-019-0073-y](https://doi.org/10.1038/s41597-019-0073-y)
 
 ## Authors
 
 - Maximilien Chaumon (https://github.com/dnacombo)
 - GEDAI algorithm: T. Ros, V. Ferat et al. (https://github.com/neurotuning/gedai)
 
-## Citations
+## Funding
 
-If you use this app, please cite **GEDAI** and **brainlife.io**:
+[![Wellcome-226486/Z/22/Z](https://img.shields.io/badge/Wellcome-226486%2FZ%2F22%2FZ-purple.svg)](https://wellcome.org/)
+[![NIH-NINDS-U24NS140384](https://img.shields.io/badge/NIH_NINDS-U24NS140384-green.svg)](https://reporter.nih.gov/project-details/11261037)
+[![NIH-NINDS-UM1NS132207](https://img.shields.io/badge/NIH_NINDS-UM1NS132207-green.svg)](https://reporter.nih.gov/project-details/11411328)
+[![NIH-NIBIB-R01EB029272](https://img.shields.io/badge/NIH_NIBIB-R01EB029272-green.svg)](https://reporter.nih.gov/project-details/10262925)
+[![NIH-NIBIB-R01EB030896](https://img.shields.io/badge/NIH_NIBIB-R01EB030896-green.svg)](https://reporter.nih.gov/project-details/10428625)
+[![NIH-NIMH-R01MH126699](https://img.shields.io/badge/NIH_NIMH-R01MH126699-green.svg)](https://reporter.nih.gov/project-details/10460628)
+[![NIH-NIDCD-R01DC020088](https://img.shields.io/badge/NIH_NIDCD-R01DC020088-green.svg)](https://reporter.nih.gov/project-details/11140284)
+[![NSF-BCS-1734853](https://img.shields.io/badge/NSF_BCS-1734853-blue.svg)](https://www.nsf.gov/awardsearch/showAward?AWD_ID=1734853)
+[![NSF-BCS-2203524](https://img.shields.io/badge/NSF_BCS-2203524-blue.svg)](https://www.nsf.gov/awardsearch/showAward?AWD_ID=2203524)
+[![NSF-IIS-1636893](https://img.shields.io/badge/NSF_IIS-1636893-blue.svg)](https://www.nsf.gov/awardsearch/showAward?AWD_ID=1636893)
+[![NSF-OAC-2148729](https://img.shields.io/badge/NSF_OAC-2148729-blue.svg)](https://www.nsf.gov/awardsearch/showAward?AWD_ID=2148729)
+[![NSF-IIS-1912270](https://img.shields.io/badge/NSF_IIS-1912270-blue.svg)](https://www.nsf.gov/awardsearch/showAward?AWD_ID=1912270)
+[![NSF-IIS-2148700](https://img.shields.io/badge/NSF_IIS-2148700-blue.svg)](https://www.nsf.gov/awardsearch/showAward?AWD_ID=2148700)
+[![NSF-OAC-1916518](https://img.shields.io/badge/NSF_OAC-1916518-blue.svg)](https://www.nsf.gov/awardsearch/showAward?AWD_ID=1916518)
+[![ANR-20-NEUC-0004](https://img.shields.io/badge/ANR-20--NEUC--0004-orange.svg)](https://anr.fr/Project-ANR-20-NEUC-0004/)
 
-Ros T., Ferat V., Huang Y., Colangelo C., Kia S.M., Wolfers T., Vulliemoz S.,
-Michela A. *Return of the GEDAI: Unsupervised EEG Denoising based on Leadfield
-Filtering.* bioRxiv 2025. https://doi.org/10.1101/2025.10.04.680449
+<sub>brainlife.io, which runs this App, is publicly funded by Wellcome, the U.S. National Institutes of Health and the U.S. National Science Foundation; acknowledging that support helps keep it running. These Apps were also supported by the French Agence Nationale de la Recherche (ANR-20-NEUC-0004).</sub>
 
-Hayashi, S., Caron, B.A., Heinsfeld, A.S. et al. brainlife.io: a decentralized
-and open-source cloud platform to support neuroscience research. Nat Methods 21,
-809-813 (2024). https://doi.org/10.1038/s41592-024-02237-2
+## License
 
-Gramfort A. et al. MEG and EEG data analysis with MNE-Python. Front Neurosci 7,
-267 (2013). https://doi.org/10.3389/fnins.2013.00267
-
-## Funding Acknowledgement
-
-brainlife.io is publicly funded. We kindly ask that you acknowledge the funding
-below in your code and publications.
-
-[![NSF-BCS-1734853](https://img.shields.io/badge/NSF_BCS-1734853-blue.svg)](https://nsf.gov/awardsearch/showAward?AWD_ID=1734853)
-[![NSF-BCS-1636893](https://img.shields.io/badge/NSF_BCS-1636893-blue.svg)](https://nsf.gov/awardsearch/showAward?AWD_ID=1636893)
-[![NSF-ACI-1916518](https://img.shields.io/badge/NSF_ACI-1916518-blue.svg)](https://nsf.gov/awardsearch/showAward?AWD_ID=1916518)
-[![NSF-IIS-1912270](https://img.shields.io/badge/NSF_IIS-1912270-blue.svg)](https://nsf.gov/awardsearch/showAward?AWD_ID=1912270)
-[![NIH-NIBIB-R01EB029272](https://img.shields.io/badge/NIH_NIBIB-R01EB029272-green.svg)](https://grantome.com/grant/NIH/R01-EB029272-01)
+Copyright (c) 2026 MEEG Brainlife team. This App wraps [GEDAI](https://github.com/neurotuning/gedai), which is licensed under the PolyForm Noncommercial License 1.0.0 and whose core algorithm is patent pending, so the App as a whole may be used for non-commercial purposes only; see [license.txt](license.txt).
