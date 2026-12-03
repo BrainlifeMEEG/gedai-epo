@@ -1,5 +1,5 @@
 {
-    "epo": "/network/iss/cenir/analyse/meeg/BRAINLIFE/datasets/dummy-epo.fif",
+    "epo": "/path/to/sub-01_task-example_epo.fif",
     "mode": "broadband",
     "l_freq": "",
     "noise_multiplier": 3.0,
