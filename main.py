@@ -612,7 +612,7 @@ except Exception as e:
     add_info_to_product(product_items, f"report.add_epochs failed: {e}", 'warning')
 
 report.save(os.path.join('out_report', 'report.html'), overwrite=True,
-            verbose=False)
+            verbose=False, open_browser=False)
 
 # ======================================================================
 # PRODUCT.JSON
